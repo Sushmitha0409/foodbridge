@@ -16,6 +16,12 @@ export default function Navbar() {
       <div className="nav-links">
         {user ? (
           <>
+            {user.role === 'donor' && (
+              <>
+                <Link to="/donor">My listings</Link>
+                <Link to="/donor/new">Post food</Link>
+              </>
+            )}
             <span>{user.username} ({user.role})</span>
             <button onClick={handleLogout}>Log out</button>
           </>

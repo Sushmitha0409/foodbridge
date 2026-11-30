@@ -1,13 +1,15 @@
+import { Navigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 
 const messages = {
-  donor: 'You can post surplus food. The posting page arrives in Stage F2.',
   receiver: 'You can find food near you on a map. The map arrives in Stage F3.',
   admin: 'You can verify NGOs and view statistics. The dashboard arrives in Stage F5.',
 };
 
 export default function Home() {
   const { user } = useAuth();
+
+  if (user.role === 'donor') return <Navigate to="/donor" replace />;
 
   return (
     <div className="card">
