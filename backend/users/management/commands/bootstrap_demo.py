@@ -23,6 +23,7 @@ class Command(BaseCommand):
 
     def add_arguments(self, parser):
         parser.add_argument('--days', type=int, default=7)
+        parser.add_argument('--reset', action='store_true')
 
     def make_user(self, username, role, password, verified, organization=''):
         user, _ = User.objects.get_or_create(
@@ -51,9 +52,18 @@ class Command(BaseCommand):
         if admin_password:
             self.make_user('admin_demo', User.Role.ADMIN, admin_password, True)
 
-        FoodListing.objects.filter(donor=donor).delete()
-
         now = timezone.now()
+        available = FoodListing.objects.filter(
+            donor=donor,
+            status=FoodListing.Status.AVAILABLE,
+            expires_at__gt=now,
+        ).count()
+
+        if not options['reset'] and available >= len(PLACES):
+            self.stdout.write('Demo listings are still available, nothing to refresh.')
+            return
+
+        FoodListing.objects.filter(donor=donor).delete()
         for title, category, quantity, unit, area, lat, lng in PLACES:
             FoodListing.objects.create(
                 donor=donor,
