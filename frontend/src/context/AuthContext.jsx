@@ -1,4 +1,4 @@
-import { createContext, useContext, useState } from 'react';
+import { createContext, useCallback, useContext, useState } from 'react';
 import api from '../api/client';
 
 const AuthContext = createContext(null);
@@ -27,8 +27,18 @@ export function AuthProvider({ children }) {
     setUser(null);
   }
 
+  const refreshUser = useCallback(async () => {
+    try {
+      const { data } = await api.get('/auth/me/');
+      localStorage.setItem('user', JSON.stringify(data));
+      setUser(data);
+    } catch {
+      // ignore: the interceptor handles expired logins
+    }
+  }, []);
+
   return (
-    <AuthContext.Provider value={{ user, login, register, logout }}>
+    <AuthContext.Provider value={{ user, login, register, logout, refreshUser }}>
       {children}
     </AuthContext.Provider>
   );

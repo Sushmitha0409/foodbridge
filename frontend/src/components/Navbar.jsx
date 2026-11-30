@@ -19,7 +19,14 @@ export default function Navbar() {
             {user.role === 'donor' && (
               <>
                 <Link to="/donor">My listings</Link>
+                <Link to="/donor/requests">Requests</Link>
                 <Link to="/donor/new">Post food</Link>
+              </>
+            )}
+            {user.role === 'receiver' && (
+              <>
+                <Link to="/find">Find food</Link>
+                <Link to="/claims">My requests</Link>
               </>
             )}
             <span>{user.username} ({user.role})</span>

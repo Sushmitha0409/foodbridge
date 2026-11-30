@@ -3,8 +3,11 @@ import { AuthProvider } from './context/AuthContext';
 import Navbar from './components/Navbar';
 import ProtectedRoute from './components/ProtectedRoute';
 import DonorDashboard from './pages/DonorDashboard';
+import DonorRequests from './pages/DonorRequests';
+import FindFood from './pages/FindFood';
 import Home from './pages/Home';
 import Login from './pages/Login';
+import MyClaims from './pages/MyClaims';
 import NewListing from './pages/NewListing';
 import Register from './pages/Register';
 
@@ -22,6 +25,7 @@ export default function App() {
               </ProtectedRoute>
             }
           />
+
           <Route
             path="/donor"
             element={
@@ -38,6 +42,32 @@ export default function App() {
               </ProtectedRoute>
             }
           />
+          <Route
+            path="/donor/requests"
+            element={
+              <ProtectedRoute roles={['donor']}>
+                <DonorRequests />
+              </ProtectedRoute>
+            }
+          />
+
+          <Route
+            path="/find"
+            element={
+              <ProtectedRoute roles={['receiver']}>
+                <FindFood />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/claims"
+            element={
+              <ProtectedRoute roles={['receiver']}>
+                <MyClaims />
+              </ProtectedRoute>
+            }
+          />
+
           <Route path="/login" element={<Login />} />
           <Route path="/register" element={<Register />} />
           <Route path="*" element={<Navigate to="/" replace />} />
