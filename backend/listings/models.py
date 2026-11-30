@@ -34,7 +34,10 @@ class FoodListing(models.Model):
     created_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:
-        indexes = [models.Index(fields=['status', 'expires_at'])]
+        indexes = [
+            models.Index(fields=['status', 'expires_at']),
+            models.Index(fields=['latitude', 'longitude']),
+        ]
         ordering = ['-created_at']
 
     def __str__(self):
