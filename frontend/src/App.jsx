@@ -16,16 +16,9 @@ export default function App() {
   return (
     <AuthProvider>
       <Navbar />
-      <main className="container">
+      <main className="shell">
         <Routes>
-          <Route
-            path="/"
-            element={
-              <ProtectedRoute>
-                <Home />
-              </ProtectedRoute>
-            }
-          />
+          <Route path="/" element={<Home />} />
 
           <Route
             path="/donor"
