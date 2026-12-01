@@ -10,17 +10,7 @@ import {
   useMapEvents,
 } from 'react-leaflet';
 import 'leaflet/dist/leaflet.css';
-import markerIcon2x from 'leaflet/dist/images/marker-icon-2x.png';
-import markerIcon from 'leaflet/dist/images/marker-icon.png';
-import markerShadow from 'leaflet/dist/images/marker-shadow.png';
-
-// Vite does not find Leaflet's default pin images by itself, so we point to them
-delete L.Icon.Default.prototype._getIconUrl;
-L.Icon.Default.mergeOptions({
-  iconRetinaUrl: markerIcon2x,
-  iconUrl: markerIcon,
-  shadowUrl: markerShadow,
-});
+import { timeInfo } from './TimeLeft';
 
 const youIcon = L.divIcon({
   className: '',
@@ -29,6 +19,22 @@ const youIcon = L.divIcon({
   iconAnchor: [9, 9],
 });
 
+const iconCache = {};
+
+function pinIcon(tone, selected) {
+  const key = `${tone}-${selected}`;
+  if (!iconCache[key]) {
+    iconCache[key] = L.divIcon({
+      className: '',
+      html: `<div class="pin ${tone}${selected ? ' selected' : ''}"></div>`,
+      iconSize: [22, 22],
+      iconAnchor: [11, 11],
+      popupAnchor: [0, -12],
+    });
+  }
+  return iconCache[key];
+}
+
 function zoomFor(radiusKm) {
   if (radiusKm <= 2) return 14;
   if (radiusKm <= 5) return 13;
@@ -36,7 +42,6 @@ function zoomFor(radiusKm) {
   return 11;
 }
 
-// Moves the map when the location, radius, or selected listing changes
 function MapController({ lat, lng, radiusKm, focusId, focusLat, focusLng }) {
   const map = useMap();
 
@@ -53,7 +58,6 @@ function MapController({ lat, lng, radiusKm, focusId, focusLat, focusLng }) {
   return null;
 }
 
-// Lets the user click the map to set their location
 function ClickToSetLocation({ onPick }) {
   useMapEvents({
     click: (e) => onPick(e.latlng.lat, e.latlng.lng),
@@ -89,24 +93,28 @@ export default function FoodMap({ position, radiusKm, listings, selectedId, onSe
         <Circle
           center={[position.lat, position.lng]}
           radius={radiusKm * 1000}
-          pathOptions={{ color: '#16a34a', fillOpacity: 0.05, interactive: false }}
+          pathOptions={{ color: '#0b7a75', weight: 1.5, fillOpacity: 0.05, interactive: false }}
         />
 
-        {listings.map((item) => (
-          <Marker
-            key={item.id}
-            position={[Number(item.latitude), Number(item.longitude)]}
-            eventHandlers={{ click: () => onSelect(item.id) }}
-          >
-            <Popup>
-              <strong>{item.title}</strong>
-              <br />
-              {item.quantity} {item.unit} · {item.distance_km} km away
-              <br />
-              {item.address}
-            </Popup>
-          </Marker>
-        ))}
+        {listings.map((item) => {
+          const { label, tone } = timeInfo(item.expires_at);
+          return (
+            <Marker
+              key={item.id}
+              position={[Number(item.latitude), Number(item.longitude)]}
+              icon={pinIcon(tone, item.id === selectedId)}
+              eventHandlers={{ click: () => onSelect(item.id) }}
+            >
+              <Popup>
+                <strong>{item.title}</strong>
+                <br />
+                {item.quantity} {item.unit}, {item.distance_km} km away
+                <br />
+                {label}
+              </Popup>
+            </Marker>
+          );
+        })}
       </MapContainer>
     </div>
   );

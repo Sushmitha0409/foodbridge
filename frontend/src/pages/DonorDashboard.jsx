@@ -1,12 +1,27 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import api, { errorMessage } from '../api/client';
+import Empty from '../components/Empty';
+import ListingRow from '../components/ListingRow';
+import RowSkeleton from '../components/RowSkeleton';
+
+const FILTERS = [
+  { id: 'all', label: 'All', test: () => true },
+  { id: 'available', label: 'Available', test: (l) => l.status === 'available' },
+  { id: 'claimed', label: 'Claimed', test: (l) => l.status === 'claimed' },
+  {
+    id: 'closed',
+    label: 'Closed',
+    test: (l) => ['collected', 'expired', 'cancelled'].includes(l.status),
+  },
+];
 
 export default function DonorDashboard() {
   const [listings, setListings] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [refresh, setRefresh] = useState(0);
+  const [filter, setFilter] = useState('all');
 
   useEffect(() => {
     let active = true;
@@ -36,43 +51,60 @@ export default function DonorDashboard() {
     }
   }
 
+  const counts = Object.fromEntries(FILTERS.map((f) => [f.id, listings.filter(f.test).length]));
+  const visible = listings.filter(FILTERS.find((f) => f.id === filter).test);
+
   return (
     <div>
       <div className="page-header">
         <h2>My listings</h2>
-        <Link to="/donor/new" className="link-button">+ Post food</Link>
+        <Link to="/donor/new" className="btn">Post food</Link>
       </div>
 
       {error && <div className="error">{error}</div>}
-      {loading && <p className="muted">Loading...</p>}
+      {loading && <RowSkeleton />}
+
       {!loading && listings.length === 0 && (
-        <div className="card">
-          <p>You have not posted any food yet.</p>
-        </div>
+        <Empty
+          title="You have not posted any food yet"
+          action={<Link to="/donor/new" className="btn">Post your first listing</Link>}
+        >
+          Add what is left over and where it can be collected. Verified NGOs nearby will see it
+          straight away.
+        </Empty>
       )}
 
-      {listings.map((item) => (
-        <div className="card" key={item.id}>
-          <div className="listing-top">
-            <div>
-              <h3>{item.title}</h3>
-              <span className={`badge ${item.status}`}>{item.status}</span>
-            </div>
-            {item.status === 'available' && (
-              <button className="danger" onClick={() => handleCancel(item.id)}>
-                Cancel
+      {!loading && listings.length > 0 && (
+        <>
+          <div className="toolbar">
+            {FILTERS.map((f) => (
+              <button
+                key={f.id}
+                className={`chip ${filter === f.id ? 'active' : ''}`}
+                onClick={() => setFilter(f.id)}
+              >
+                {f.label} ({counts[f.id]})
               </button>
-            )}
+            ))}
           </div>
-          <p>
-            {item.quantity} {item.unit} · {item.category}
-          </p>
-          <p className="muted">📍 {item.address}</p>
-          <p className="muted">
-            Available until {new Date(item.expires_at).toLocaleString()}
-          </p>
-        </div>
-      ))}
+
+          {visible.length === 0 ? (
+            <Empty title="Nothing in this view" />
+          ) : (
+            <div className="item-list">
+              {visible.map((item) => (
+                <ListingRow key={item.id} item={item}>
+                  {item.status === 'available' && (
+                    <button className="danger small" onClick={() => handleCancel(item.id)}>
+                      Cancel listing
+                    </button>
+                  )}
+                </ListingRow>
+              ))}
+            </div>
+          )}
+        </>
+      )}
     </div>
   );
 }

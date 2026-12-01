@@ -13,6 +13,15 @@ function toLocalInput(date) {
   );
 }
 
+function Field({ id, label, children }) {
+  return (
+    <div>
+      <label htmlFor={id}>{label}</label>
+      {children}
+    </div>
+  );
+}
+
 export default function NewListing() {
   const navigate = useNavigate();
 
@@ -72,66 +81,141 @@ export default function NewListing() {
   }
 
   return (
-    <div className="card form">
-      <h2>Post surplus food</h2>
-      {error && <div className="error">{error}</div>}
+    <div>
+      <div className="page-header">
+        <h2>Post surplus food</h2>
+      </div>
 
-      <form onSubmit={handleSubmit}>
-        <label>Title</label>
-        <input name="title" value={form.title} onChange={handleChange} placeholder="Veg biryani" required />
+      <div className="post-grid">
+        <form className="panel" onSubmit={handleSubmit}>
+          {error && <div className="error">{error}</div>}
 
-        <label>Category</label>
-        <select name="category" value={form.category} onChange={handleChange}>
-          {CATEGORIES.map((c) => (
-            <option key={c}>{c}</option>
-          ))}
-        </select>
+          <fieldset className="group">
+            <legend>What is the food?</legend>
+            <Field id="title" label="Title">
+              <input
+                id="title"
+                name="title"
+                value={form.title}
+                onChange={handleChange}
+                placeholder="Veg biryani"
+                required
+              />
+            </Field>
+            <Field id="category" label="Category">
+              <select id="category" name="category" value={form.category} onChange={handleChange}>
+                {CATEGORIES.map((c) => (
+                  <option key={c}>{c}</option>
+                ))}
+              </select>
+            </Field>
+            <div className="row">
+              <Field id="quantity" label="Quantity">
+                <input
+                  id="quantity"
+                  name="quantity"
+                  type="number"
+                  min="1"
+                  value={form.quantity}
+                  onChange={handleChange}
+                  required
+                />
+              </Field>
+              <Field id="unit" label="Unit">
+                <select id="unit" name="unit" value={form.unit} onChange={handleChange}>
+                  {UNITS.map((u) => (
+                    <option key={u}>{u}</option>
+                  ))}
+                </select>
+              </Field>
+            </div>
+            <Field id="description" label="Notes (optional)">
+              <textarea
+                id="description"
+                name="description"
+                rows="2"
+                value={form.description}
+                onChange={handleChange}
+              />
+            </Field>
+          </fieldset>
 
-        <div className="row">
-          <div>
-            <label>Quantity</label>
-            <input name="quantity" type="number" min="1" value={form.quantity} onChange={handleChange} required />
-          </div>
-          <div>
-            <label>Unit</label>
-            <select name="unit" value={form.unit} onChange={handleChange}>
-              {UNITS.map((u) => (
-                <option key={u}>{u}</option>
-              ))}
-            </select>
-          </div>
-        </div>
+          <fieldset className="group">
+            <legend>Where can it be collected?</legend>
+            <Field id="address" label="Pickup address">
+              <input
+                id="address"
+                name="address"
+                value={form.address}
+                onChange={handleChange}
+                placeholder="Madhapur, Hyderabad"
+                required
+              />
+            </Field>
+            <div className="row">
+              <Field id="latitude" label="Latitude">
+                <input id="latitude" name="latitude" value={form.latitude} onChange={handleChange} required />
+              </Field>
+              <Field id="longitude" label="Longitude">
+                <input id="longitude" name="longitude" value={form.longitude} onChange={handleChange} required />
+              </Field>
+            </div>
+            <button
+              type="button"
+              className="secondary small"
+              style={{ marginTop: 12 }}
+              onClick={fillMyLocation}
+            >
+              Use my current location
+            </button>
+          </fieldset>
 
-        <label>Description (optional)</label>
-        <textarea name="description" rows="2" value={form.description} onChange={handleChange} />
+          <fieldset className="group">
+            <legend>When can it be collected?</legend>
+            <div className="row">
+              <Field id="available_from" label="Available from">
+                <input
+                  id="available_from"
+                  name="available_from"
+                  type="datetime-local"
+                  value={form.available_from}
+                  onChange={handleChange}
+                  required
+                />
+              </Field>
+              <Field id="expires_at" label="Collect before">
+                <input
+                  id="expires_at"
+                  name="expires_at"
+                  type="datetime-local"
+                  value={form.expires_at}
+                  onChange={handleChange}
+                  required
+                />
+              </Field>
+            </div>
+          </fieldset>
 
-        <label>Pickup address</label>
-        <input name="address" value={form.address} onChange={handleChange} placeholder="Madhapur, Hyderabad" required />
+          <button type="submit" disabled={loading}>
+            {loading ? 'Posting...' : 'Post food'}
+          </button>
+        </form>
 
-        <div className="row">
-          <div>
-            <label>Latitude</label>
-            <input name="latitude" value={form.latitude} onChange={handleChange} required />
-          </div>
-          <div>
-            <label>Longitude</label>
-            <input name="longitude" value={form.longitude} onChange={handleChange} required />
-          </div>
-        </div>
-        <button type="button" className="secondary" onClick={fillMyLocation}>
-          📍 Use my current location
-        </button>
-
-        <label>Available from</label>
-        <input name="available_from" type="datetime-local" value={form.available_from} onChange={handleChange} required />
-
-        <label>Pickup before (food safe until)</label>
-        <input name="expires_at" type="datetime-local" value={form.expires_at} onChange={handleChange} required />
-
-        <button type="submit" disabled={loading}>
-          {loading ? 'Posting...' : 'Post food'}
-        </button>
-      </form>
+        <aside className="panel tips">
+          <h3>Before you post</h3>
+          <ul>
+            <li>Only post food that is fresh, covered and safe to eat.</li>
+            <li>
+              Set "Collect before" to the time the food stops being safe, not the time you close.
+            </li>
+            <li>
+              Use the location button while you are at the pickup place, so NGOs see the right
+              distance.
+            </li>
+            <li>You can cancel a listing from My listings until it is claimed.</li>
+          </ul>
+        </aside>
+      </div>
     </div>
   );
 }

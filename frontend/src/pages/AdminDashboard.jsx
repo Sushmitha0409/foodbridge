@@ -69,30 +69,32 @@ export default function AdminDashboard() {
 
       {stats && (
         <>
-          <div className="stats-grid">
-            <div className="stat-card">
-              <div className="stat-number">{stats.total_listings}</div>
-              <div className="muted">Total listings</div>
+          <div className="stat-band">
+            <div className="figure">
+              <strong>{stats.total_quantity_collected}</strong>
+              <span>Quantity rescued</span>
             </div>
-            <div className="stat-card">
-              <div className="stat-number">{stats.available_now}</div>
-              <div className="muted">Available now</div>
+            <div className="figure">
+              <strong>{stats.available_now}</strong>
+              <span>Available now</span>
             </div>
-            <div className="stat-card">
-              <div className="stat-number">{stats.total_quantity_collected}</div>
-              <div className="muted">Quantity rescued</div>
+            <div className="figure">
+              <strong>{stats.total_listings}</strong>
+              <span>Total listings</span>
             </div>
-            <div className="stat-card">
-              <div className="stat-number">{stats.active_donors}</div>
-              <div className="muted">Active donors</div>
+            <div className="figure">
+              <strong>{stats.active_donors}</strong>
+              <span>Active donors</span>
             </div>
-            <div className="stat-card">
-              <div className="stat-number">{stats.verified_receivers}</div>
-              <div className="muted">Verified receivers</div>
+            <div className="figure">
+              <strong>{stats.verified_receivers}</strong>
+              <span>Verified receivers</span>
             </div>
-            <div className="stat-card">
-              <div className="stat-number">{stats.pending_receiver_verifications}</div>
-              <div className="muted">Awaiting verification</div>
+            <div
+              className={`figure${stats.pending_receiver_verifications > 0 ? ' attention' : ''}`}
+            >
+              <strong>{stats.pending_receiver_verifications}</strong>
+              <span>Awaiting verification</span>
             </div>
           </div>
 
@@ -103,7 +105,7 @@ export default function AdminDashboard() {
         </>
       )}
 
-      <div className="card">
+      <div className="panel">
         <h3>Receivers</h3>
         <div className="toolbar">
           {FILTERS.map((item) => (
@@ -137,10 +139,10 @@ export default function AdminDashboard() {
               <tbody>
                 {receivers.map((receiver) => (
                   <tr key={receiver.id}>
-                    <td>{receiver.organization_name || '—'}</td>
+                    <td>{receiver.organization_name || '-'}</td>
                     <td>{receiver.username}</td>
                     <td>{receiver.email}</td>
-                    <td>{receiver.fssai_number || '—'}</td>
+                    <td>{receiver.fssai_number || '-'}</td>
                     <td>
                       <span className={`badge ${receiver.is_verified ? 'approved' : 'pending'}`}>
                         {receiver.is_verified ? 'verified' : 'waiting'}
@@ -148,7 +150,7 @@ export default function AdminDashboard() {
                     </td>
                     <td>
                       <button
-                        className={receiver.is_verified ? 'danger' : ''}
+                        className={`small${receiver.is_verified ? ' danger' : ''}`}
                         disabled={busyId === receiver.id}
                         onClick={() => toggleVerified(receiver)}
                       >
